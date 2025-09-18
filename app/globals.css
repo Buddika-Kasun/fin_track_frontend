@@ -141,6 +141,10 @@
   @apply bg-blue-500 text-white px-5 shadow-lg cursor-pointer hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 hover:shadow-xl transition-colors ease-in-out duration-300;
 }
 
+.red-btn {
+  @apply bg-red-500 text-white px-5 shadow-lg cursor-pointer hover:bg-red-700 hover:shadow-xl transition-colors ease-in-out duration-300;
+}
+
 .header-footer {
   @apply transition-colors duration-400 ease-in-out bg-[var(--header-footer)];
 }
@@ -164,3 +168,18 @@
 .sub-card {
   @apply border-0 bg-[var(--background)] shadow-none;
 }
+
+/* Make calendar fill full width */
+.react-calendar {
+  width: 100% !important;
+  padding: 8px;
+  background-color: var(--background) !important;
+  border: none !important;
+}
+
+/* Make tiles (days) expand equally */
+.react-calendar__month-view__days__day {
+  flex: 1 0 14%; /* ~7 columns */
+  max-width: none;
+}
+
