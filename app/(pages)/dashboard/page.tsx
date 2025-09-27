@@ -24,6 +24,7 @@ import {
 } from 'recharts';
 import { CalendarDays, TrendingUp, TrendingDown, CreditCard, ChevronDown, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTheme } from "next-themes";
+import { getRandomColor } from "@/lib/utils";
 
 const incomeExpenseData = [
   { month: 'Jan', income: 8000, expenses: 3200 },
@@ -35,9 +36,9 @@ const incomeExpenseData = [
 ];
 
 const paymentMethodData = [
-  { name: 'Cash', value: 60, percentage: 15, color: '#3B82E6' },
-  { name: 'Credit Card', value: 150, percentage: 50, color: '#8B5CF6' },
-  { name: 'Bank Transfer', value: 90, percentage: 25, color: '#1144DF' },
+  { name: 'Cash', value: 60, percentage: 15, color: getRandomColor() },
+  { name: 'Credit Card', value: 150, percentage: 50, color: getRandomColor() },
+  { name: 'Bank Transfer', value: 90, percentage: 25, color: getRandomColor() },
 ];
 
 const expenseData = [
@@ -120,8 +121,8 @@ export default function Dashboard() {
 
       <div className="mx-auto px-10 sm:px-6 lg:px-20 py-8">
         {/* Header */}
-        <div className="flex justify-between items-center mb-8">
-          <h1 className="text-2xl font-semibold">Dashboard</h1>
+        <div className="flex justify-between items-center mb-12">
+          <h1 className="text-2xl font-bold">Dashboard</h1>
           <div className="flex items-center space-x-2 text-sm card px-3 py-2">
             <CalendarDays className="w-4 h-4" />
             <span>{selectedDateRange}</span>
@@ -338,6 +339,13 @@ export default function Dashboard() {
                           <Tooltip
                             formatter={(value: any, name: any) => [`${value}%`, name]}
                             labelFormatter={(label) => `${label}`}
+                            contentStyle={{
+                                backgroundColor: theme === "dark" ? "#11182777" : "#ededed77",
+                                border: '1px solid',
+                                borderColor: theme === "dark" ? "#11182780" : "#ededed",
+                                borderRadius: '8px',
+                                color: 'white'
+                            }}
                           />
                         </PieChart>
                       </ResponsiveContainer>
@@ -349,7 +357,7 @@ export default function Dashboard() {
                             className="w-3 h-3 rounded-full"
                             style={{ backgroundColor: item.color }}
                           ></div>
-                          <span className="text-gray-600">{item.name}: ${item.value} ({item.percentage}%)</span>
+                          <span className="form-label">{item.name}: ${item.value} ({item.percentage}%)</span>
                         </div>
                       ))}
                     </div>
@@ -374,17 +382,55 @@ export default function Dashboard() {
                   <div className="text-2xl font-bold">-$500</div>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-4">
+                  {/* <div className="space-y-4">
                     {expenseData.map((item, index) => (
                       <div key={index}>
                         <div className="flex justify-between items-center mb-2">
-                          <span className="text-sm font-medium text-gray-700">{item.category}</span>
-                          <span className="text-sm text-gray-600">${item.amount} ({item.percentage}%)</span>
+                          <span className="text-sm font-medium">{item.category}</span>
+                          <span className="text-sm">${item.amount} ({item.percentage}%)</span>
                         </div>
-                        <Progress value={item.percentage} className="h-2" />
+                        <div className="flex w-full bg-secondary rounded-full relative">
+                            <div 
+                                className="h-3 rounded-full z-1" 
+                                style={{
+                                    width: `${item.percentage}%`,
+                                    backgroundColor: getRandomColor(),
+                                }}
+                            >
+                            </div>
+                            <div className="absolute right-0 bg-gray-300 opacity-60 dark:opacity-10 h-3 rounded-r-full" style={{ width: '99%' }}></div>
+                        </div>
                       </div>
                     ))}
-                  </div>
+                  </div> */}
+                    <div className="space-y-4">
+                        {expenseData
+                            .slice() // make a shallow copy so original data is untouched
+                            .sort((a, b) => b.percentage - a.percentage) // ascending by percentage
+                            .map((item, index) => (
+                            <div key={index}>
+                                <div className="flex justify-between items-center mb-2">
+                                <span className="text-sm font-medium form-label">{item.category}</span>
+                                <span className="text-sm form-label">
+                                    ${item.amount} ({item.percentage}%)
+                                </span>
+                                </div>
+                                <div className="flex w-full bg-secondary rounded-full relative">
+                                <div
+                                    className="h-3 rounded-full z-1"
+                                    style={{
+                                    width: `${item.percentage}%`,
+                                    backgroundColor: getRandomColor(),
+                                    }}
+                                ></div>
+                                <div
+                                    className="absolute right-0 bg-gray-300 opacity-60 dark:opacity-10 h-3 rounded-r-full"
+                                    style={{ width: "99%" }}
+                                ></div>
+                                </div>
+                            </div>
+                            ))}
+                    </div>
                 </CardContent>
               </Card>
 
@@ -403,12 +449,20 @@ export default function Dashboard() {
                 <CardContent>
                   <div className="h-48">
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={incomeByTypeData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                      <BarChart 
+                        data={incomeByTypeData} 
+                        margin={{ 
+                            top: 20, 
+                            right: 30, 
+                            left: 20, 
+                            bottom: 20 
+                        }}
+                      >
                         <XAxis
                           dataKey="type"
                           axisLine={false}
                           tickLine={false}
-                          tick={{ fontSize: 12, fill: '#6B7280' }}
+                          tick={{ fontSize: 12, fill: theme === "dark" ? "#D1D5DC" : "#6A7282",}}
                           angle={-45}
                           textAnchor="end"
                           height={60}
@@ -421,10 +475,11 @@ export default function Dashboard() {
                         />
                         <Tooltip
                           formatter={(value: any) => [`$${value}`, 'Amount']}
-                          labelStyle={{ color: '#374151' }}
+                          labelStyle={{ color:'' }}
                           contentStyle={{
-                            backgroundColor: 'white',
-                            border: '1px solid #E5E7EB',
+                            backgroundColor: theme === "dark" ? "#11182777" : "#ededed77",
+                            border: '1px solid',
+                            borderColor: theme === "dark" ? "#11182780" : "#ededed",
                             borderRadius: '8px'
                           }}
                         />
