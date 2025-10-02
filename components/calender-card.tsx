@@ -5,6 +5,8 @@ import "react-calendar/dist/Calendar.css";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Dispatch, SetStateAction } from "react";
 import { Button } from "./ui/button";
+import { useRouter } from "next/navigation";
+import { format } from "date-fns";
 
 function clampDateToMonth(base: Date, year: number, month: number) {
   const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -20,8 +22,18 @@ interface CalenderCardProps {
 
 const CalenderCard: React.FC<CalenderCardProps> = ({ selectedDate, setSelectedDate }) => {
 
+    const router = useRouter();
+
     const setToday = () => {
         setSelectedDate(new Date());
+    };
+
+    const handleDateSelect = (d: Date | undefined) => {
+      if (d) {
+        //setDate(d);
+        const formatted = format(d, "yyyy-MM-dd");
+        router.push(`/transactions/${formatted}`);
+      }
     };
 
   return (
@@ -38,7 +50,7 @@ const CalenderCard: React.FC<CalenderCardProps> = ({ selectedDate, setSelectedDa
       </CardHeader>
 
       <CardContent>
-        <div className="flex flex-col items-center w-full">
+        <div className="flex flex-col items-center w-full dashboard">
           <Calendar
             className="w-full border rounded-md"
             showNeighboringMonth={false}
@@ -57,6 +69,7 @@ const CalenderCard: React.FC<CalenderCardProps> = ({ selectedDate, setSelectedDa
                 }
             }}
             value={selectedDate}
+            onClickDay={handleDateSelect}
             onChange={(value) => {
               if (value instanceof Date) setSelectedDate(value);
             }}

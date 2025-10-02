@@ -94,10 +94,10 @@ export function getRandomColor() {
 }
 
 
-import { useEffect } from "react";
+// import { useEffect } from "react";
 
 export const useScrollLock = (isLocked: boolean) => {
-  useEffect(() => {
+  // useEffect(() => {
     if (isLocked) {
       // Save current scroll position
       const scrollY = window.scrollY;
@@ -116,5 +116,5 @@ export const useScrollLock = (isLocked: boolean) => {
       document.body.style.width = "";
       if (scrollY) window.scrollTo(0, parseInt(scrollY || "0") * -1);
     }
-  }, [isLocked]);
+  // }, [isLocked]);
 };
