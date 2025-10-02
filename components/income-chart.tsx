@@ -29,7 +29,7 @@ const IncomeChart = () => {
         <Card className='card'>
             <CardHeader>
                 <div className="flex justify-between items-center">
-                    <CardTitle className="text-lg font-semibold">Income by Type</CardTitle>
+                    <CardTitle className="text-lg font-semibold opacity-80">Income by Type</CardTitle>
                     <div className="flex items-center text-sm text-green-600">
                     <TrendingUp className="w-4 h-4 mr-1" />
                     Current Month {data.monthData.percentage}

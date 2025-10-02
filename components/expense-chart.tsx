@@ -106,7 +106,7 @@ const ExpenseChart = () => {
     <Card className="card">
       <CardHeader>
         <div className="flex justify-between items-center">
-          <CardTitle className="text-lg font-semibold">
+          <CardTitle className="text-lg font-semibold opacity-80">
             Expenses by Type
           </CardTitle>
           <div className="flex items-center text-sm text-red-600">

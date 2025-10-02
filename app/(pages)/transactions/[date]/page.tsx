@@ -151,6 +151,10 @@ import InsertTrans from "@/components/insert-trans";
 import IncomeCard from "@/components/income-card";
 import BalanceCard from "@/components/balance-card";
 import ExpenseCard from "@/components/expense-card";
+import IncomeChart from "@/components/income-chart";
+import ExpenseChart from "@/components/expense-chart";
+import PaymentChart from "@/components/payment-chart";
+import TransactionTable from "@/components/transaction-table";
 
 const DailyTransactionsPage = () => {
     const params = useParams<{ date?: string }>();
@@ -197,7 +201,8 @@ const DailyTransactionsPage = () => {
                 </div>
 
                 {/* Body */}
-                <div className="">
+                <div className="flex flex-col gap-6">
+
                   <div className="grid grid-cols-1 md:grid-cols-9 gap-6">
                   
                     {/* Income Card */}
@@ -209,7 +214,30 @@ const DailyTransactionsPage = () => {
                     {/* Balance Card */}
                     <BalanceCard />
                     
-                  </div>  
+                  </div> 
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  
+                    {/* Income Card */}
+                    <IncomeChart />
+
+                    {/* Expenses Card */}
+                    <ExpenseChart />
+
+                    {/* Balance Card */}
+                    <PaymentChart />
+                    
+                  </div>
+
+                  <div className="flex flex-col gap-6">
+
+                    {/* Income */}
+                    <TransactionTable type={"income"} />
+
+                    {/* Expense */}
+                    <TransactionTable type={"expense"} />
+
+                  </div>        
                 </div>
             </div>
 

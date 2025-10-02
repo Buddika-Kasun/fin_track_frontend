@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "./ui/card";
-import InsertForm from "./insert-form";
+import TransactionForm from "./transaction-form";
 
 const InsertTrans = () => {
   const [open, setOpen] = useState(false);
@@ -22,7 +22,7 @@ const InsertTrans = () => {
   return (
     <>
       <Card className="card flex flex-col justify-center items-center col-span-3 md:col-span-2">
-        <CardContent className="flex py-2 px-4 space-x-3">
+        <CardContent className="flex p-2 space-x-3">
           <Button className="flex-1 h-8 blue-btn" onClick={() => handleOpen("income")}>
             + &nbsp;Income
           </Button>
@@ -33,7 +33,7 @@ const InsertTrans = () => {
       </Card>
 
       {open && (
-        <InsertForm type={type} close={handleClose} />
+        <TransactionForm type={type} close={handleClose} />
       )}
     </>
   );

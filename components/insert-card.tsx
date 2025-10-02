@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
-import InsertForm from "./insert-form";
+import TransactionForm from "./transaction-form";
 
 const QuickInsertCard = () => {
   const [open, setOpen] = useState(false);
@@ -22,8 +22,8 @@ const QuickInsertCard = () => {
   return (
     <>
       <Card className="card flex flex-col justify-center gap-3 col-span-3 md:col-span-2">
-        <CardHeader className="m-0 pt-3 pb-2">
-          <CardTitle className="text-lg font-semibold">Quick Insert</CardTitle>
+        <CardHeader className="m-0 pt-2 pb-3">
+          <CardTitle className="text-lg font-semibold opacity-80">Quick Insert</CardTitle>
         </CardHeader>
         <CardContent className="flex space-x-3 pb-5">
           <Button className="flex-1 blue-btn" onClick={() => handleOpen("income")}>
@@ -36,7 +36,7 @@ const QuickInsertCard = () => {
       </Card>
 
       {open && (
-        <InsertForm type={type} close={handleClose} />
+        <TransactionForm type={type} close={handleClose} />
       )}
     </>
   );

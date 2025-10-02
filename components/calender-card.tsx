@@ -40,7 +40,7 @@ const CalenderCard: React.FC<CalenderCardProps> = ({ selectedDate, setSelectedDa
     <Card className="card">
       <CardHeader>
         <div className="flex justify-between items-center">
-          <CardTitle className="text-lg font-semibold">Calendar</CardTitle>
+          <CardTitle className="text-lg font-semibold opacity-80">Calendar</CardTitle>
           <Button 
             className="blue-btn text-xs h-6 w-16"
             onClick={setToday}

@@ -22,7 +22,7 @@ const PaymentChart = () => {
         <Card className='card'>
             <CardHeader>
             <div className="flex justify-between items-center">
-                <CardTitle className="text-lg font-semibold">Payment Method Totals</CardTitle>
+                <CardTitle className="text-lg font-semibold opacity-80">Payment Method Totals</CardTitle>
                 <div className="flex items-center text-sm text-green-600">
                 <TrendingUp className="w-4 h-4 mr-1" />
                 Current Month +2%

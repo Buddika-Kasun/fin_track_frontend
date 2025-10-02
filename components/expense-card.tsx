@@ -12,7 +12,7 @@ const ExpenseCard = () => {
         <Card className='card flex col-span-3'>
             <div className='flex-3 flex flex-col justify-between'>
                 <CardHeader className="flex flex-row items-center justify-between pb-0">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
+                <CardTitle className="text-lg font-semibold opacity-80">
                     Total Expenses
                 </CardTitle>
                 {/* <TrendingDown className="text-red-600 dark:text-red-700 bg-red-200 dark:bg-red-300 rounded-full p-2 w-8 h-8" /> */}
