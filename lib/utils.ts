@@ -93,3 +93,27 @@ export function getRandomColor() {
   return colors[randomIndex];
 }
 
+import { toast } from "react-hot-toast";
+export { toast };
+
+export function getPasswordStrength(password: string) {
+  const hasUpper = /[A-Z]/.test(password);
+  const hasLower = /[a-z]/.test(password);
+  const hasNumber = /\d/.test(password);
+  const hasSpecial = /[@$!%*?&]/.test(password);
+  const isLong = password.length >= 8;
+
+  if (hasUpper && hasLower && hasNumber && hasSpecial && isLong)
+    return { label: "Strong", color: "text-green-500", bar: "bg-green-500 w-full" };
+
+  if (
+    isLong &&
+    ((hasUpper && hasLower && hasNumber) ||
+      (hasLower && hasNumber && hasSpecial) ||
+      (hasUpper && hasNumber && hasSpecial))
+  )
+    return { label: "Good", color: "text-yellow-500", bar: "bg-yellow-500 w-2/3" };
+
+  return { label: "Weak", color: "text-red-500", bar: "bg-red-500 w-1/3" };
+}
+
