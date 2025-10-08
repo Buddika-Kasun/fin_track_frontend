@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,15 +11,14 @@ import Link from 'next/link';
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 import { AiFillEye, AiFillEyeInvisible } from 'react-icons/ai';
-import { useRouter } from 'next/navigation';
 import { useLogin } from '@/hooks/useLogin';
 import { loginSchema, LoginData } from '@/types/auth';
-import { useLoading } from '@/context/loadingContext';
+import { useNavigate } from '@/hooks/useNavigate';
 
 export function LoginForm() {
-  const router = useRouter();
-  const { setIsLoading } = useLoading();
-  const { handleLogin, isLoading } = useLogin();
+  
+  const { handleLogin, handleGoogleLogin, isLoading } = useLogin();
+  const { navigate } = useNavigate();
 
   const {
     register,
@@ -33,23 +31,20 @@ export function LoginForm() {
   });
 
   const onSubmit = async (data: LoginData) => {
-    setIsLoading(true);
     try {
       const res = await handleLogin(data);
       if (res) {
         reset();
-        router.push("/dashboard");
+        navigate("/dashboard");
       }
     } catch {
       // handled in hook
-    } finally {
-      setIsLoading(false);
     }
   };
 
   // OAuth handlers (replace with NextAuth signIn)
   const handleGoogleAuth = () => {
-    toast("Google login triggered");
+    handleGoogleLogin();
   };
 
   const handleGithubAuth = () => {

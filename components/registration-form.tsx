@@ -139,16 +139,17 @@ import { useState } from "react";
 import { getPasswordStrength } from "@/lib/utils";
 import { AiFillEye, AiFillEyeInvisible } from "react-icons/ai";
 import { useRouter } from "next/navigation";
-import { useLoading } from "@/context/loadingContext";
+import { useLogin } from "@/hooks/useLogin";
+import { useNavigate } from "@/hooks/useNavigate";
 
 export function RegistrationForm() {
   const { handleRegister, isLoading } = useRegistration();
+  const { handleGoogleLogin } = useLogin();
   const [passwordStrength, setPasswordStrength] = useState<{ label: string; color: string; bar: string } | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 
-  const router = useRouter();
-  const { setIsLoading } = useLoading();
-  
+  const { navigate } = useNavigate();
+
   const {
     register,
     handleSubmit,
@@ -165,25 +166,21 @@ export function RegistrationForm() {
   };
 
   const onSubmit = async (data: RegistrationData) => {
-    setIsLoading(true);
     try {
       const res = await handleRegister(data);
       if (res) {
         reset();
         setPasswordStrength(null);
-        router.push("/login");
+        navigate("/login");
       }
     } catch {
       // handled in hook
-    } finally {
-      setIsLoading(false);
     }
   };
 
   // 🔑 handlers for Google / GitHub OAuth
   const handleGoogleAuth = () => {
-    toast("Google auth flow triggered"); 
-    // here integrate NextAuth signIn("google")
+    handleGoogleLogin();
   };
 
   const handleGithubAuth = () => {

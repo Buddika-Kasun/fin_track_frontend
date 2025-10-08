@@ -32,7 +32,7 @@ const CalenderCard: React.FC<CalenderCardProps> = ({ selectedDate, setSelectedDa
       if (d) {
         //setDate(d);
         const formatted = format(d, "yyyy-MM-dd");
-        router.push(`/transactions/${formatted}`);
+        router.push(`/transactions/?date=${formatted}`);
       }
     };
 

@@ -1,4 +1,4 @@
-import { useScrollLock } from "@/hooks/scroll-lock";
+import { useScrollLock } from "@/hooks/useScrollLock";
 
 type DeleteAlertProps = {
   transaction: {

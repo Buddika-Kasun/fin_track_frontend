@@ -3,10 +3,9 @@ import "./globals.css";
 import { Inter } from 'next/font/google';
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "react-hot-toast";
-import Header from "@/components/initial-header";
-import Footer from "@/components/footer";
 import { LoadingProvider } from "@/context/loadingContext";
-import { PageTransitionWrapper } from "@/components/pageLoader";
+import PageLoader from "@/components/pageLoader";
+import { UserProvider } from "@/context/userContext";
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -30,7 +29,10 @@ export default function RootLayout({
           disableTransitionOnChange={false}
         >
           <LoadingProvider>
-            <PageTransitionWrapper>{children}</PageTransitionWrapper>
+            <UserProvider>
+              <PageLoader />
+              {children}
+            </UserProvider>
           </LoadingProvider>
           <Toaster
             position="top-right"

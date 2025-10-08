@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { toast } from "sonner";
-import { useScrollLock } from "@/hooks/scroll-lock";
+import { useScrollLock } from "@/hooks/useScrollLock";
 
 // --- Validation schema ---
 const insertSchema = z.object({

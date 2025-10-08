@@ -117,3 +117,19 @@ export function getPasswordStrength(password: string) {
   return { label: "Weak", color: "text-red-500", bar: "bg-red-500 w-1/3" };
 }
 
+export const formatDate = (dateValue?: string | Date) => {
+  if (!dateValue) return "—";
+
+  // Convert only if it's a string
+  const date = typeof dateValue === "string" ? new Date(dateValue) : dateValue;
+
+  if (isNaN(date.getTime())) return "—"; // invalid date check
+
+  return date.toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+};
+
+

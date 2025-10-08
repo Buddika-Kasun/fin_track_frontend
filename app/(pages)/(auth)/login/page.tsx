@@ -1,9 +1,14 @@
+"use client";
+
 import { LoginForm } from "@/components/login-form";
+import { Button } from "@/components/ui/button";
 import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Card } from "@radix-ui/themes";
-import Link from "next/link";
-
+import { useNavigate } from "@/hooks/useNavigate";
 const SignupPage = () => {
+  
+  const { navigate } = useNavigate();
+
   return (
      <main className="flex items-center justify-center px-4 py-16">
         <div className="w-full max-w-md">
@@ -22,12 +27,13 @@ const SignupPage = () => {
               <div className="mt-6 text-center">
                 <p className="text-sm form-label">
                   Have&apos;t an account ?{' '}
-                  <Link
-                    href="/signup"
-                    className="text-blue-600 hover:text-blue-700 underline font-medium"
+                  <Button
+                    type="button"
+                    onClick={() => navigate('/signup')}
+                    className="text-blue-600 hover:text-blue-700 underline font-medium cursor-pointer pl-2"
                   >
                     Sign up
-                  </Link>
+                  </Button>
                 </p>
               </div>
             </CardContent>  

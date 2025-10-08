@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import ChartsSection from "@/components/charts-section";
@@ -10,27 +9,30 @@ import TestimonialsSection from "@/components/testimonials-section";
 import TransactionsTable from "@/components/transactions-table";
 import Footer from "@/components/footer";
 import Header from "@/components/initial-header";
+import { useNavigate } from "@/hooks/useNavigate";
+import Loader from "@/components/loader";
 
 const WelcomePage = () => {
-  const router = useRouter();
   const [isCheckingAuth, setIsCheckingAuth] = useState(true); // <-- gate to block initial render
+  const { navigate } = useNavigate();
 
   useEffect(() => {
     const token = localStorage.getItem("accessToken");
 
     if (token) {
-      router.replace("/dashboard"); // redirect immediately
+      navigate("/dashboard"); // redirect immediately
     } else {
       setIsCheckingAuth(false); // no token → show welcome page
     }
-  }, [router]);
+  }, [navigate]);
 
   if (isCheckingAuth) {
     // Prevent Welcome page flash
     return (
-      <div className="flex h-screen items-center justify-center">
-        <p className="text-gray-500 text-lg animate-pulse">Loading...</p>
-      </div>
+      // <div className="flex h-screen items-center justify-center">
+        <Loader />
+      //  {/* <p className="text-gray-500 text-lg animate-pulse">Loading...</p> */}
+      // </div>
     );
   }
 

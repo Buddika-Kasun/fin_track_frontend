@@ -1,5 +1,4 @@
-
-import { Dispatch, SetStateAction, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Calendar from "react-calendar";
 
 const monthNames = [
@@ -9,14 +8,13 @@ const monthNames = [
 
 interface DatePickerProps {
   selectedDate: Date;
-  setSelectedDate: Dispatch<SetStateAction<Date>>;
+  setSelectedDate: (date: Date) => void;
 }
 
 const DatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedDate }) => {
   const [showPicker, setShowPicker] = useState(false);
   const [displayDate, setDisplayDate] = useState(selectedDate);
 
-  // keep displayDate synced when selectedDate changes
   useEffect(() => {
     setDisplayDate(selectedDate);
   }, [selectedDate]);
@@ -25,7 +23,7 @@ const DatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedDate }
     const newDate = new Date(displayDate);
     newDate.setMonth(newDate.getMonth() - 1);
     setDisplayDate(newDate);
-    setSelectedDate(newDate); // sync back
+    setSelectedDate(newDate);
   };
 
   const nextMonth = () => {
@@ -55,17 +53,12 @@ const DatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedDate }
         <button onClick={prevMonth} className="px-2 py-1 rounded hover:bg-[var(--background)] cursor-pointer">«</button>
         <button onClick={prevDay} className="px-2 py-1 rounded hover:bg-[var(--background)] cursor-pointer">‹</button>
 
-        {/* Month & Year */}
         <div className="flex items-center justify-center w-36 space-x-1">
           <span
-            onClick={() => {
-              setShowPicker(!showPicker);
-            }}
+            onClick={() => setShowPicker(!showPicker)}
             className="cursor-pointer hover:underline"
           >
-            {displayDate.getDate()}
-            &nbsp;&nbsp;
-            {monthNames[displayDate.getMonth()]}
+            {displayDate.getDate()}&nbsp;&nbsp;{monthNames[displayDate.getMonth()]}
           </span>
         </div>
 
@@ -84,16 +77,12 @@ const DatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedDate }
                 setShowPicker(false);
               }
             }}
-            // view="decade"
-            // maxDetail="decade"
-            className="w-full border rounded-md shadow-md bg-[var(--header-footer)]"
             showNeighboringMonth={false}
             activeStartDate={new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)}
-
+            className="w-full border rounded-md shadow-md bg-[var(--header-footer)]"
           />
         </div>
       )}
-
     </div>
   );
 };

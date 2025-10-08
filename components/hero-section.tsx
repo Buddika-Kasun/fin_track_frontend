@@ -1,11 +1,11 @@
 "use client"
 
 import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/navigation';
+import { useNavigate } from '@/hooks/useNavigate';
 
 const HeroSection = () => {
 
-  const router = useRouter();
+  const { navigate } = useNavigate();
 
   return (
     <section className="py-30 px-4 text-center">
@@ -21,7 +21,7 @@ const HeroSection = () => {
           <Button 
             size="lg" 
             className="blue-btn"
-            onClick={() => router.push("/signup")}
+            onClick={() => navigate("/signup")}
           >
             Get Started for Free
           </Button>

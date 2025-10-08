@@ -2,9 +2,11 @@ import { useState } from "react";
 import { registerUser } from "../api/authApi";
 import { RegistrationData } from "../types/auth";
 import { toast } from "@/lib/utils"
+import { useLoading } from "@/context/loadingContext";
 
 export const useRegistration = () => {
-  const [isLoading, setIsLoading] = useState(false);
+
+  const { setIsLoading, isLoading } = useLoading();
 
   const handleRegister = async (data: RegistrationData) => {
     setIsLoading(true);

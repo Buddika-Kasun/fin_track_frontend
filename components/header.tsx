@@ -2,28 +2,46 @@
 
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
-import { Moon, Sun, FolderOpen, LayoutDashboard, FileBarChart, ListOrdered, Settings, LogOut, User } from "lucide-react";
-import { useRouter, usePathname } from "next/navigation";
+import { Moon, Sun, FolderOpen, LayoutDashboard, FileBarChart, ListOrdered, Settings, LogOut } from "lucide-react";
 import Cookies from "js-cookie";
+import ProfileButton from "./profile-button";
+import { useUser } from "@/context/userContext";
+import { useNavigate } from "@/hooks/useNavigate";
+import { useEffect, useState } from "react";
+import { useLoading } from "@/context/loadingContext";
+import { useIsActive } from "@/hooks/useIsActive";
 
 const Header = () => {
-  const { theme, setTheme } = useTheme();
-  const router = useRouter();
-  const pathname = usePathname(); // get current path
+    const { clearUser } = useUser();
+    const isActive = useIsActive();
+
+    const { theme, setTheme, resolvedTheme } = useTheme();
+    const { navigate } = useNavigate();
+    const { setIsLoading } = useLoading();
+    const [pendingTheme, setPendingTheme] = useState<string | null>(null);
+  
+    const handleThemeToggle = () => {
+      const newTheme = theme === "dark" ? "light" : "dark";
+      setPendingTheme(newTheme);
+      setIsLoading(true);
+      setTheme(newTheme);
+    };
+  
+    // When theme finishes switching
+    useEffect(() => {
+      if (pendingTheme && resolvedTheme === pendingTheme) {
+        setIsLoading(false);
+        setPendingTheme(null);
+      }
+    }, [resolvedTheme, pendingTheme, setIsLoading]);
 
   const handleLogout = () => {
     Cookies.remove("accessToken");
     localStorage.removeItem("accessToken");
-    router.push("/login");
-  };
-
-  // helper to check active path
-  const isActive = (path: string) => {
-    if (path === "/transactions") {
-      // highlight for any /transactions/* path
-      return pathname.startsWith("/transactions");
-    }
-    return pathname === path;
+    setTimeout(() => {
+      clearUser();
+    }, 1000); // ensure removal after 1 second
+    navigate("/login");
   };
 
   // get current date in YYYY-MM-DD format
@@ -40,8 +58,8 @@ const Header = () => {
       <div className="mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
-          <div className="flex items-center space-x-4">
-            <div className="w-8 h-8 bg-blue-500 rounded-md flex items-center justify-center">
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-blue-700 rounded-md flex items-center justify-center">
               <FolderOpen className="w-5 h-5 text-white" />
             </div>
             <span className="text-xl font-bold">FinTrack</span>
@@ -52,9 +70,9 @@ const Header = () => {
             <Button
               variant="ghost"
               size="icon"
-              disabled={isActive("/dashboard") ? true : false}
+              disabled={isActive("/dashboard")}
               className={`cursor-pointer hover:text-black dark:hover:text-gray-200 transition-all duration-200 disabled:text-blue-700 disabled:dark:text-blue-600`}
-              onClick={() => router.push("/dashboard")}
+              onClick={() => navigate("/dashboard")}
             >
               <LayoutDashboard className="w-5 h-5" />
             </Button>
@@ -62,9 +80,9 @@ const Header = () => {
             <Button
               variant="ghost"
               size="icon"
-              disabled={isActive("/reports") ? true : false}
+              disabled={isActive("/reports")}
               className={`cursor-pointer hover:text-black dark:hover:text-gray-200 transition-all duration-20 disabled:text-blue-700 disabled:dark:text-blue-600`}
-              onClick={() => router.push("/reports")}
+              onClick={() => navigate("/reports")}
             >
               <FileBarChart className="w-5 h-5" />
             </Button>
@@ -72,10 +90,9 @@ const Header = () => {
             <Button
               variant="ghost"
               size="icon"
-              disabled={isActive("/transactions") ? true : false}
-              className={`cursor-pointer hover:text-black dark:hover:text-gray-200 transition-all duration-200
- disabled:text-blue-700 disabled:dark:text-blue-600`}
-              onClick={() => router.push("/transactions/" + getCurrentDate())}
+              disabled={isActive("/transactions")}
+              className={`cursor-pointer hover:text-black dark:hover:text-gray-200 transition-all duration-200 disabled:text-blue-700 disabled:dark:text-blue-600`}
+              onClick={() => navigate(`/transactions/?date=${getCurrentDate()}`)}
             >
               <ListOrdered className="w-5 h-5" />
             </Button>
@@ -83,9 +100,9 @@ const Header = () => {
             <Button
               variant="ghost"
               size="icon"
-              disabled={isActive("/settings") ? true : false}
+              disabled={isActive("/settings")}
               className={`cursor-pointer hover:text-black dark:hover:text-gray-200 transition-all duration-200 disabled:text-blue-700 disabled:dark:text-blue-600`}
-              onClick={() => router.push("/settings")}
+              onClick={() => navigate("/settings")}
             >
               <Settings className="w-5 h-5" />
             </Button>
@@ -99,7 +116,7 @@ const Header = () => {
                 variant="ghost"
                 size="icon"
                 className="w-6 h-6 cursor-pointer"
-                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                onClick={handleThemeToggle}
               >
                 {theme === "dark" ? (
                   <Moon className="rotate-90 scale-0 dark:rotate-0 dark:scale-100 theme-btn z-0 dark:z-40" />
@@ -111,14 +128,7 @@ const Header = () => {
             </div>
 
             {/* Profile */}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="rounded-full bg-gray-200 dark:bg-gray-700 cursor-pointer hover:scale-105 transition-all duration-200"
-              onClick={() => router.push("/profile")}
-            >
-              <User className="w-5 h-5" />
-            </Button>
+            <ProfileButton />
 
             {/* Logout */}
             <Button variant="ghost" size="icon" className="cursor-pointer" onClick={handleLogout}>
@@ -127,6 +137,7 @@ const Header = () => {
           </div>
         </div>
       </div>
+
     </header>
   );
 };

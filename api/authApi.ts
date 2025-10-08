@@ -11,3 +11,9 @@ export const loginUser = async (data: LoginData) => {
   return res.data;
 };
 
+export const getUser = async (token: string) => {
+  const res = await axiosInstance.get("/auth/profile", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+  return res.data;
+};
