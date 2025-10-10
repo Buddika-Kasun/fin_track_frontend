@@ -133,18 +133,16 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { FcGoogle } from "react-icons/fc"; // Google icon
 import { FaGithub } from "react-icons/fa"; // GitHub icon
-import { useRegistration } from "@/hooks/useRegistration";
 import { RegistrationData, registrationSchema } from "@/types/auth";
 import { useState } from "react";
 import { getPasswordStrength } from "@/lib/utils";
 import { AiFillEye, AiFillEyeInvisible } from "react-icons/ai";
-import { useRouter } from "next/navigation";
-import { useLogin } from "@/hooks/useLogin";
+import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "@/hooks/useNavigate";
 
 export function RegistrationForm() {
-  const { handleRegister, isLoading } = useRegistration();
-  const { handleGoogleLogin } = useLogin();
+  const { handleRegister, isLoading } = useAuth();
+  const { handleGoogleLogin } = useAuth();
   const [passwordStrength, setPasswordStrength] = useState<{ label: string; color: string; bar: string } | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 

@@ -1,3 +1,4 @@
+
 import { LoginData, RegistrationData } from "@/types/auth";
 import axiosInstance from "./axiosInstance";
 
@@ -11,9 +12,17 @@ export const loginUser = async (data: LoginData) => {
   return res.data;
 };
 
-export const getUser = async (token: string) => {
-  const res = await axiosInstance.get("/auth/profile", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+export const getUser = async () => {
+  const res = await axiosInstance.get("/auth/profile");
+  return res.data;
+};
+
+export const refreshToken = async (refreshToken: string) => {
+  const res = await axiosInstance.post("/auth/refresh", { refreshToken });
+  return res.data;
+};
+
+export const logoutUser = async () => {
+  const res = await axiosInstance.post("/auth/logout");
   return res.data;
 };

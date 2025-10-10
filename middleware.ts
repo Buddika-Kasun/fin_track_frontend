@@ -10,7 +10,7 @@ export function middleware(request: NextRequest) {
     pathname.startsWith("/api") ||
     pathname.startsWith("/static") ||
     pathname.startsWith("/favicon.ico") ||
-    pathname.startsWith("/oauth-success")
+    pathname.startsWith("/callback")
   ) {
     return NextResponse.next();
   }

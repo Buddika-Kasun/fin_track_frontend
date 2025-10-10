@@ -11,13 +11,13 @@ import Link from 'next/link';
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 import { AiFillEye, AiFillEyeInvisible } from 'react-icons/ai';
-import { useLogin } from '@/hooks/useLogin';
+import { useAuth } from '@/hooks/useAuth';
 import { loginSchema, LoginData } from '@/types/auth';
 import { useNavigate } from '@/hooks/useNavigate';
 
 export function LoginForm() {
   
-  const { handleLogin, handleGoogleLogin, isLoading } = useLogin();
+  const { handleLogin, handleGoogleLogin, isLoading } = useAuth();
   const { navigate } = useNavigate();
 
   const {

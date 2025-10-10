@@ -3,17 +3,16 @@
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { Moon, Sun, FolderOpen, LayoutDashboard, FileBarChart, ListOrdered, Settings, LogOut } from "lucide-react";
-import Cookies from "js-cookie";
 import ProfileButton from "./profile-button";
-import { useUser } from "@/context/userContext";
 import { useNavigate } from "@/hooks/useNavigate";
 import { useEffect, useState } from "react";
 import { useLoading } from "@/context/loadingContext";
 import { useIsActive } from "@/hooks/useIsActive";
+import { useAuth } from "@/hooks/useAuth";
 
 const Header = () => {
-    const { clearUser } = useUser();
     const isActive = useIsActive();
+    const { handleLogout } = useAuth();
 
     const { theme, setTheme, resolvedTheme } = useTheme();
     const { navigate } = useNavigate();
@@ -34,15 +33,6 @@ const Header = () => {
         setPendingTheme(null);
       }
     }, [resolvedTheme, pendingTheme, setIsLoading]);
-
-  const handleLogout = () => {
-    Cookies.remove("accessToken");
-    localStorage.removeItem("accessToken");
-    setTimeout(() => {
-      clearUser();
-    }, 1000); // ensure removal after 1 second
-    navigate("/login");
-  };
 
   // get current date in YYYY-MM-DD format
   const getCurrentDate = () => {

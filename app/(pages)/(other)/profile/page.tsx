@@ -5,12 +5,19 @@ import Image from "next/image";
 import { useUser } from "@/context/userContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { formatDate, toast } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
+import Loader from "@/components/loader";
+import { User } from "lucide-react";
+import { ChangePasswordForm } from "@/components/change-password-form";
+import { SetPasswordForm } from "@/components/set-password-form";
 //import { updateUserProfile } from "@/api/userApi"; // You’ll create this API function
 
 export default function ProfilePage() {
-  const { user, setUser } = useUser();
+  const { user, fetchUser } = useUser();
   const [isEditing, setIsEditing] = useState(false);
+  const [openChangePassword, setOpenChangePassword] = useState(false);
+  const [openSetPassword, setOpenSetPassword] = useState(false);
+  // Form state
   const [formData, setFormData] = useState({
     name: user?.name || "",
     email: user?.email || "",
@@ -25,12 +32,15 @@ export default function ProfilePage() {
         avatar: user.avatar || "",
       });
     }
-  }, [user]);
+    else {
+      fetchUser();
+    }
+  }, [user, fetchUser]);
 
   if (!user) {
     return (
         <div className="flex flex-1 flex-col items-center justify-center  min-h-[calc(100vh-170px)]">
-            {/* <PageLoader /> */}
+            <Loader />
             <p className="text-center mt-40 text-gray-600">Loading profile...</p>
         </div>
     );
@@ -38,6 +48,11 @@ export default function ProfilePage() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleCancel = () => {
+    setOpenChangePassword(false);
+    setOpenSetPassword(false);
   };
 
   /*const handleSave = async () => {
@@ -51,10 +66,6 @@ export default function ProfilePage() {
     }
   };*/
 
-  const handleLinkGoogle = () => {
-    window.location.href = "http://localhost:3000/auth/google";
-  };
-
   const handleSetPassword = () => {
     //toast.info("Redirecting to password setup...");
     // navigate to password setup page
@@ -66,14 +77,18 @@ export default function ProfilePage() {
         
         {/* LEFT SIDE */}
         <div className="md:w-1/2 flex flex-col items-center justify-center px-6">
-          <div className="w-50 h-50 rounded-full overflow-hidden mb-10">
-            <Image
-              src={formData.avatar || "/default-avatar.png"}
-              alt={user.name || "User"}
-              width={128}
-              height={128}
-              className="object-cover w-full h-full"
-            />
+          <div className="w-50 h-50 rounded-full overflow-hidden mb-10 relative flex items-center justify-center bg-gray-200 dark:bg-gray-700">
+            {user?.avatar ? (
+              <Image
+                src={formData.avatar || "/default-avatar.png"}
+                alt={user.name || "User"}
+                width={128}
+                height={128}
+                className="object-cover w-full h-full"
+              />
+            ) : (
+              <User className="w-30 h-30 text-gray-700 dark:text-gray-300" />
+            )}
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
             Created: {formatDate(user.createdAt)}
@@ -131,67 +146,23 @@ export default function ProfilePage() {
               </Button>
             )}
 
-            <div className="w-full">
-              <label className="block text-sm font-medium text-gray-600 dark:text-gray-300">
-                Google Account
-              </label>
-              <Input
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                disabled={!isEditing}
-              />
-            </div>
-
             {/* Conditional button */}
-            <div className="flex flex-col w-full gap-3">
-                {user.provider == 'both' && (
-                    <>
-                        <Button 
-                            variant="secondary" 
-                            className="blue-btn"
-                            onClick={handleLinkGoogle}>
-                            Change Google Account
-                        </Button>
-                        <Button 
-                            variant="secondary" 
-                            className="blue-btn"
-                            onClick={handleSetPassword}>
-                            Change Password
-                        </Button>
-                    </>
-                )}
-                {user.provider == 'local' && (
-                    <>
-                        <Button 
-                            variant="secondary" 
-                            className="blue-btn"
-                            onClick={handleLinkGoogle}>
-                            Link Google Account
-                        </Button>
-                        <Button 
-                            variant="secondary" 
-                            className="blue-btn"
-                            onClick={handleSetPassword}>
-                            Change Password
-                        </Button>
-                    </>
-                )}
-                {user.provider == 'google' && (
-                    <>
-                        <Button 
-                            variant="secondary" 
-                            className="blue-btn"
-                            onClick={handleLinkGoogle}>
-                            Change Google Account
-                        </Button>
-                        <Button 
-                            variant="secondary" 
-                            className="blue-btn"
-                            onClick={handleSetPassword}>
-                            Set Password
-                        </Button>
-                    </>
+            <div className="flex flex-col w-full">
+                {user.provider == 'google' ?
+                (
+                  <Button 
+                      variant="secondary" 
+                      className="blue-btn"
+                      onClick={() => setOpenSetPassword(true)}>
+                      Set Password
+                  </Button>
+                ) : (
+                  <Button 
+                      variant="secondary" 
+                      className="blue-btn"
+                      onClick={() => setOpenChangePassword(true)}>
+                      Change Password
+                  </Button>
                 )}
 
                 <Button 
@@ -204,6 +175,10 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
+
+      { openChangePassword && <ChangePasswordForm close={handleCancel} /> }
+      { openSetPassword && <SetPasswordForm close={handleCancel} /> }
+
     </div>
   );
 }
