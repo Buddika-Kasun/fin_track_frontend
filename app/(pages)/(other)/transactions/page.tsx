@@ -46,9 +46,9 @@ const DailyTransactionsPage = () => {
 
   return (
     <div className="min-h-screen">
-      <div className="mx-auto px-10 sm:px-6 lg:px-20 pt-4 pb-8">
+      <div className="mx-auto px-10 sm:px-6 lg:px-20 py-8">
         {/* Navigator */}
-        <div className="text-sm pb-4">
+        {/* <div className="text-sm pb-4">
           <span
             className="opacity-50 cursor-pointer hover:underline"
             onClick={() => router.push('/dashboard')}
@@ -56,12 +56,12 @@ const DailyTransactionsPage = () => {
             Dashboard
           </span> 
           &nbsp; &gt; &nbsp;Daily Transactions
-        </div>
+        </div> */}
 
         {/* Header */}
         <div className="flex justify-between items-center mb-12">
           <div>
-            <h1 className="">
+            <h1 className="pt-2">
               <span className="text-2xl font-bold">Transactions :</span>
               <span className="text-xl opacity-50">&nbsp;&nbsp;{format(selectedDate, "MMMM dd, yyyy")}</span>
             </h1>

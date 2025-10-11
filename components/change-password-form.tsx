@@ -6,22 +6,29 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { toast } from "sonner";
 import { AiFillEye, AiFillEyeInvisible } from "react-icons/ai";
-import { ChangePasswordData, changePasswordSchema } from "@/types/auth";
+import { ChangePasswordData, changePasswordSchema } from "@/types/user";
 import { useScrollLock } from "@/hooks/useScrollLock";
+import { useLoading } from "@/context/loadingContext";
+import { changePassword } from "@/api/userAPI";
+import { getPasswordStrength, toast } from "@/lib/utils";
+import Loader from "./loader";
+import Link from "next/link";
 
 interface ChangePasswordFormProps {
   close: () => void;
 }
 
 export function ChangePasswordForm({ close }: ChangePasswordFormProps) {
-  const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState({
     current: false,
     new: false,
     confirm: false,
   });
+
+  const [passwordStrength, setPasswordStrength] = useState<{ label: string; color: string; bar: string } | null>(null);
+
+  const { isLoading, setIsLoading } = useLoading();
 
   const {
     register,
@@ -39,17 +46,27 @@ export function ChangePasswordForm({ close }: ChangePasswordFormProps) {
       reset();
   };
 
+  const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const value = e.target.value;
+      if (!value) {
+        setPasswordStrength(null);
+        return;
+      }
+      const strength = getPasswordStrength(value);
+      setPasswordStrength(strength);
+  };
+
   const onSubmit = async (data: ChangePasswordData) => {
     setIsLoading(true);
     try {
-      // Example API call simulation
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      
+      await changePassword(data);
 
       toast.success("Password changed successfully!");
       reset();
-      close?.(); // close modal if provided
-    } catch (error) {
-      toast.error("Failed to change password. Please try again.");
+      close(); 
+    } catch {
+      //toast.error("Failed to change password. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -66,14 +83,24 @@ export function ChangePasswordForm({ close }: ChangePasswordFormProps) {
         </button>
 
         <h2 className="text-lg font-semibold mb-4">
-          Set Your Password
+          Change Password
         </h2>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* Current Password */}
           <div className="space-y-2">
-            <Label htmlFor="currentPassword" className="form-label">
-              Current Password
-            </Label>
+            <div className="flex items-center justify-between pr-1">
+              <Label htmlFor="currentPassword" className="form-label">
+                Current Password
+              </Label>
+              <p className="text-sm form-label">
+                <Link
+                  href="/forgot-password"
+                  className="text-blue-600 hover:text-blue-700 underline font-medium"
+                >
+                  Forgot password?
+                </Link>
+              </p>
+            </div>
             <div className="relative">
               <Input
                 id="currentPassword"
@@ -112,6 +139,10 @@ export function ChangePasswordForm({ close }: ChangePasswordFormProps) {
                 type={showPassword.new ? "text" : "password"}
                 placeholder="Enter your new password"
                 {...register("newPassword")}
+                onChange={(e) => {
+                  handlePasswordChange(e);
+                  register("newPassword").onChange(e);
+                }}
                 className={`mt-1 bg-[var(--background)] transition-colors duration-500 ${
                   errors.newPassword
                     ? "border-red-300 focus:border-red-500 focus:ring-red-500 dark:focus:ring-red-700"
@@ -128,6 +159,17 @@ export function ChangePasswordForm({ close }: ChangePasswordFormProps) {
                 {showPassword.new ? <AiFillEyeInvisible /> : <AiFillEye />}
               </button>
             </div>
+            {/* Password strength bar */}
+            {passwordStrength && (
+                <div className="mt-2">
+                    <div className="h-2 bg-[var(--background)] rounded-full">
+                    <div className={`h-2 rounded-full transition-all duration-300 ${passwordStrength.bar}`}></div>
+                    </div>
+                    <p className={`text-sm mt-1 ${passwordStrength.color}`}>
+                    {passwordStrength.label}
+                    </p>
+                </div>
+            )}
             {errors.newPassword && (
               <p className="text-sm text-red-600">{errors.newPassword.message}</p>
             )}
@@ -174,6 +216,7 @@ export function ChangePasswordForm({ close }: ChangePasswordFormProps) {
             {isLoading ? "Changing password..." : "Change Password"}
           </Button>
         </form>
+        {isLoading && <Loader />}
       </div>
     </div>
   );

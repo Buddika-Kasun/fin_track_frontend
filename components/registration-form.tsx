@@ -159,6 +159,10 @@ export function RegistrationForm() {
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
+    if (!value) {
+        setPasswordStrength(null);
+        return;
+    }
     const strength = getPasswordStrength(value);
     setPasswordStrength(strength);
   };

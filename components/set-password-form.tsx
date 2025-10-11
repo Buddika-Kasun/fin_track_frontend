@@ -6,22 +6,30 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { toast } from "sonner";
 import { AiFillEye, AiFillEyeInvisible } from "react-icons/ai";
-import { SetPasswordData, setPasswordSchema } from "@/types/auth";
+import { SetPasswordData, setPasswordSchema } from "@/types/user";
 import { useScrollLock } from "@/hooks/useScrollLock";
+import { useLoading } from "@/context/loadingContext";
+import { setPassword } from "@/api/userAPI";
+import { getPasswordStrength, toast } from "@/lib/utils";
+import Loader from "./loader";
+import { useUser } from "@/context/userContext";
 
 interface SetPasswordFormProps {
   close: () => void;
 }
 
 export function SetPasswordForm({ close }: SetPasswordFormProps) {
-    const [isLoading, setIsLoading] = useState(false);
     const [showPassword, setShowPassword] = useState({
-        password: false,
+        newPassword: false,
         confirm: false,
     });
 
+    const { fetchUser } = useUser();
+
+    const [passwordStrength, setPasswordStrength] = useState<{ label: string; color: string; bar: string } | null>(null);
+
+    const { isLoading, setIsLoading } = useLoading();
 
     const {
         register,
@@ -31,7 +39,7 @@ export function SetPasswordForm({ close }: SetPasswordFormProps) {
     } = useForm<SetPasswordData>({
         resolver: zodResolver(setPasswordSchema),
     });
-    
+
     useScrollLock(true);
 
     const handleClose = () => {
@@ -39,17 +47,30 @@ export function SetPasswordForm({ close }: SetPasswordFormProps) {
         reset();
     };
 
+    const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        if (!value) {
+            setPasswordStrength(null);
+            return;
+        }
+        const strength = getPasswordStrength(value);
+        setPasswordStrength(strength);
+    };
+
   const onSubmit = async (data: SetPasswordData) => {
     setIsLoading(true);
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+
+      await setPassword(data);
 
       toast.success("Password set successfully!");
+
+      fetchUser();
+
       reset();
-      close?.();
+      close();
     } catch {
-      toast.error("Failed to set password. Please try again.");
+      //toast.error("Failed to set password. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -66,7 +87,7 @@ export function SetPasswordForm({ close }: SetPasswordFormProps) {
         </button>
 
         <h2 className="text-lg font-semibold mb-4">
-          Set Your Password
+          Set Password
         </h2>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Password */}
@@ -77,11 +98,15 @@ export function SetPasswordForm({ close }: SetPasswordFormProps) {
                 <div className="relative">
                 <Input
                     id="password"
-                    type={showPassword.password ? "text" : "password"}
+                    type={showPassword.newPassword ? "text" : "password"}
                     placeholder="Enter your password"
-                    {...register("password")}
+                    {...register("newPassword")}
+                    onChange={(e) => {
+                        handlePasswordChange(e);
+                        register("newPassword").onChange(e);
+                    }}
                     className={`mt-1 bg-[var(--background)] transition-colors duration-500 ${
-                    errors.password
+                    errors.newPassword
                         ? "border-red-300 focus:border-red-500 focus:ring-red-500 dark:focus:ring-red-700"
                         : "border-gray-300 dark:border-gray-600 focus:border-blue-500 dark:focus:ring-blue-700 focus:ring-blue-500"
                     }`}
@@ -89,15 +114,26 @@ export function SetPasswordForm({ close }: SetPasswordFormProps) {
                 <button
                     type="button"
                     onClick={() =>
-                    setShowPassword((prev) => ({ ...prev, password: !prev.password }))
+                    setShowPassword((prev) => ({ ...prev, newPassword: !prev.newPassword }))
                     }
                     className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
                 >
-                    {showPassword.password ? <AiFillEyeInvisible /> : <AiFillEye />}
+                    {showPassword.newPassword ? <AiFillEyeInvisible /> : <AiFillEye />}
                 </button>
                 </div>
-                {errors.password && (
-                <p className="text-sm text-red-600">{errors.password.message}</p>
+                {/* Password strength bar */}
+                {passwordStrength && (
+                    <div className="mt-2">
+                        <div className="h-2 bg-[var(--background)] rounded-full">
+                        <div className={`h-2 rounded-full transition-all duration-300 ${passwordStrength.bar}`}></div>
+                        </div>
+                        <p className={`text-sm mt-1 ${passwordStrength.color}`}>
+                        {passwordStrength.label}
+                        </p>
+                    </div>
+                )}
+                {errors.newPassword && (
+                <p className="text-sm text-red-600">{errors.newPassword.message}</p>
                 )}
             </div>
 
@@ -142,7 +178,8 @@ export function SetPasswordForm({ close }: SetPasswordFormProps) {
                 {isLoading ? "Setting password..." : "Set Password"}
             </Button>
         </form>
-        </div>
+        {isLoading && <Loader />}
+      </div>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { Dispatch, SetStateAction } from "react";
 import { Button } from "./ui/button";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
+import { useLoading } from "@/context/loadingContext";
 
 function clampDateToMonth(base: Date, year: number, month: number) {
   const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -24,11 +25,14 @@ const CalenderCard: React.FC<CalenderCardProps> = ({ selectedDate, setSelectedDa
 
     const router = useRouter();
 
+    const { setIsLoading } = useLoading();
+
     const setToday = () => {
         setSelectedDate(new Date());
     };
 
     const handleDateSelect = (d: Date | undefined) => {
+      setIsLoading(true);
       if (d) {
         //setDate(d);
         const formatted = format(d, "yyyy-MM-dd");
