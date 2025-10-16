@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Inter } from 'next/font/google';
-import { ThemeProvider } from "@/components/theme-provider";
-import { Toaster } from "react-hot-toast";
-import { LoadingProvider } from "@/context/loadingContext";
-import PageLoader from "@/components/pageLoader";
-import { UserProvider } from "@/context/userContext";
+import { AppProvider } from "@/provider/app-provider";
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -22,26 +18,9 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange={false}
-        >
-          <LoadingProvider>
-            <UserProvider>
-              <PageLoader />
-              {children}
-            </UserProvider>
-          </LoadingProvider>
-          <Toaster
-            position="top-right"
-            toastOptions={{
-              duration: 3000,
-              style: { background: "#333", color: "#fff" },
-            }}
-          />
-        </ThemeProvider>
+          <AppProvider>
+              { children }
+          </AppProvider>
       </body>
     </html>
   );

@@ -1,5 +1,5 @@
 
-import { LoginData, RegistrationData } from "@/types/auth";
+import { LoginData, RegistrationData } from "@/types/auth.type";
 import axiosInstance from "./axiosInstance";
 
 export const registerUser = async (data: RegistrationData) => {

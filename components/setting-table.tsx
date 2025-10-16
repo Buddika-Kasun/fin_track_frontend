@@ -1,55 +1,53 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import SettingForm from "./transaction-form";
-import DeleteAlert from "./delete-alert";
+import SettingsForm from "./setting-form";
+import SettingsDeleteAlert from "./settings-delete-alert";
+import { useSettings } from "@/context/settingsContext";
+import { GroupedSettings, Setting, SettingType } from "@/types/settings.type";
+import { useSearchParams } from "next/navigation";
 
-// Type for settings
-type SettingType = "income" | "expense" | "payment";
+const SettingTable = ({ type }: { type: keyof GroupedSettings }) => {
+  
+  const searchParams = useSearchParams();
+  const open = searchParams.get("open");
+  const typeParam = searchParams.get("type") as SettingType | null;
 
-interface Setting {
-  id: number;
-  name: string;
-  description?: string;
-}
+  // Create initial value based on URL
+  const initialSetting = open
+    ? { name: "", description: "", type: typeParam ?? "income" }
+    : null;
 
+  const { settings } = useSettings();
 
-// ✅ Hardcoded sample data
-const sampleSettings: Setting[] = [
-  {
-    id: 1,
-    name: "Salary",
-    description: "Monthly paycheck",
-  },
-  {
-    id: 2,
-    name: "Freelance",
-    description: "Web design project",
-  },
-  {
-    id: 3,
-    name: "Investment",
-    description: "Dividends",
-  },
-];
+  const [settingsData, setSettingsData] = useState<Setting[]>([]);
 
-
-const SettingTable = ({ type }: { type: SettingType }) => {
-  const [Settings, setSettings] = useState<Setting[]>(sampleSettings);
-
+  useEffect(() => {
+    setSettingsData(settings[type]);
+  }, [type, settings]);
 
   // Track which Setting is being edited/deleted
-  const [editingSetting, setEditingSetting] = useState<Setting | null>(null);
+  const [editingSetting, setEditingSetting] = useState<Setting | null>(initialSetting);
   const [deletingSetting, setDeletingSetting] = useState<Setting | null>(null);
 
   return (
     <>
       <Card className="card">
-        <CardHeader>
-          <CardTitle className="text-lg font-semibold opacity-80 capitalize">{type} {type === 'payment' ? 'Methods' : 'Types'}</CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="text-lg font-semibold opacity-80 capitalize">
+            {type} {type === "payment" ? "Methods" : "Types"}
+          </CardTitle>
+          <Button
+            className="blue-btn max-h-fit w-30"
+            onClick={() =>
+              setEditingSetting({ name: "", description: "", type: type })
+            }
+          >
+            + Add {type === "payment" ? "Method" : "Type"}
+          </Button>
         </CardHeader>
         <CardContent>
           <table className="w-full text-sm border-collapse overflow-hidden rounded-sm">
@@ -61,37 +59,36 @@ const SettingTable = ({ type }: { type: SettingType }) => {
               </tr>
             </thead>
             <tbody>
-              {Settings.length > 0 ? (
-                <>
-                  {Settings.map((row) => (
-                    <tr key={row.id} className="border-b border-gray-700 last:border-none">
-                      <td className="p-2">{row.name}</td>
-                      <td className="p-2">{row.description}</td>
-                      <td className="py-1 flex justify-center">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => setEditingSetting(row)}
-                          className="cursor-pointer"
-                        >
-                          <Pencil className="h-4 w-4 text-blue-500" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => setDeletingSetting(row)}
-                          className="cursor-pointer"
-                        >
-                          <Trash2 className="h-4 w-4 text-red-500" />
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-
-                </>
+              {settingsData.length > 0 ? (
+                settingsData.map((row) => (
+                  <tr key={row._id} className="border-b border-gray-700 last:border-none">
+                    <td className="p-2">{row.name}</td>
+                    <td className="p-2">{row.description}</td>
+                    <td className="py-1 flex justify-center">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="cursor-pointer"
+                        onClick={() => setEditingSetting(row)}
+                      >
+                        <Pencil className="h-4 w-4 text-blue-500" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="cursor-pointer"
+                        onClick={() => setDeletingSetting(row)}
+                      >
+                        <Trash2 className="h-4 w-4 text-red-500" />
+                      </Button>
+                    </td>
+                  </tr>
+                ))
               ) : (
                 <tr>
-                  <td colSpan={6} className="text-center p-4 opacity-70">No Settings found</td>
+                  <td colSpan={6} className="text-center p-4 opacity-70">
+                    No data found
+                  </td>
                 </tr>
               )}
             </tbody>
@@ -99,27 +96,21 @@ const SettingTable = ({ type }: { type: SettingType }) => {
         </CardContent>
       </Card>
 
-      {/* Edit Modal */}
       {editingSetting && (
-        <SettingForm
-          //type={type}
-          //Setting={editingSetting}
+        <SettingsForm
+          type={type}
+          formSettings={editingSetting}
           close={() => setEditingSetting(null)}
         />
       )}
 
-      {/* Delete Confirmation */}
       {deletingSetting && (
-        <DeleteAlert
-          type={'expense'}
-          transaction={null}
+        <SettingsDeleteAlert
+          type={type}
+          settings={deletingSetting}
           close={() => setDeletingSetting(null)}
-          onConfirm={() => {
-            setSettings(Settings.filter(t => t.id !== deletingSetting.id));
-          }}
         />
       )}
-
     </>
   );
 };

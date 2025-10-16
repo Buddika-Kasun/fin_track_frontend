@@ -102,7 +102,7 @@ export const useAuth = () => {
 
 // hooks/useAuth.ts
 import { loginUser, registerUser, logoutUser } from "../api/authApi";
-import { LoginData, RegistrationData } from "../types/auth";
+import { LoginData, RegistrationData } from "../types/auth.type";
 import { toast } from "@/lib/utils"
 import Cookies from "js-cookie";
 import { useLoading } from "@/context/loadingContext";
@@ -131,6 +131,7 @@ export const useAuth = () => {
           path: "/",
           expires: res.expiresIn ? new Date(res.expiresIn * 1000) : 7 // 7 days default
         });
+        Cookies.set("refreshToken", res.refreshToken);
         localStorage.setItem("refreshToken", res.refreshToken);
         localStorage.setItem("expiresIn", String(res.expiresIn || 0));
         

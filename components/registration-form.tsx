@@ -133,7 +133,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { FcGoogle } from "react-icons/fc"; // Google icon
 import { FaGithub } from "react-icons/fa"; // GitHub icon
-import { RegistrationData, registrationSchema } from "@/types/auth";
+import { RegistrationData, registrationSchema } from "@/types/auth.type";
 import { useState } from "react";
 import { getPasswordStrength } from "@/lib/utils";
 import { AiFillEye, AiFillEyeInvisible } from "react-icons/ai";

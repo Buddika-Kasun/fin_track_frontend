@@ -7,7 +7,7 @@ import TransactionForm from "./transaction-form";
 
 const InsertTrans = () => {
   const [open, setOpen] = useState(false);
-  const [type, setType] = useState<"income" | "expense" | null>(null);
+  const [type, setType] = useState<"income" | "expense" >('income');
 
   const handleOpen = (t: "income" | "expense") => {
     setType(t);
@@ -16,7 +16,7 @@ const InsertTrans = () => {
 
   const handleClose = () => {
     setOpen(false);
-    setType(null);
+    setType('income');
   };
 
   return (

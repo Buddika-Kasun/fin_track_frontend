@@ -1,4 +1,4 @@
-import { ChangePasswordData, SetPasswordData } from "@/types/user";
+import { ChangePasswordData, SetPasswordData } from "@/types/user.type";
 import axiosInstance from "./axiosInstance";
 
 export const setPassword = async (data: SetPasswordData) => {

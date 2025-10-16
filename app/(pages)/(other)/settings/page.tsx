@@ -2,6 +2,7 @@
 
 import SettingTable from "@/components/setting-table";
 import { Button } from "@/components/ui/button";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 type SettingType = "income" | "expense" | "payment";
@@ -9,7 +10,10 @@ const types = ['income', 'expense', 'payment'] as const;
 
 const SettingsPage = () => {
 
-    const [type, setType] = useState<SettingType>('income');
+    const searchParams = useSearchParams();
+    const typeUrl = searchParams.get("type") as SettingType | null;
+
+    const [type, setType] = useState<SettingType>(typeUrl ?? 'income');
 
     return (
         <div className="min-h-screen">
@@ -34,7 +38,9 @@ const SettingsPage = () => {
                                     onClick={() => setType(t)} 
                                     className={`border-b-2 border-transparent h-8 w-fit p-1 rounded-none text-xs cursor-pointer transition-all duration-200 disabled:opacity-100 ${type === t ? 'border-blue-500 text-blue-500' : ''}`}
                                 >
-                                    {t} {t === 'payment' ? 'Methods' : 'Types'}
+                                    {t === 'income' && 'Income Type'}
+                                    {t === 'expense' && 'Expense Type'}
+                                    {t === 'payment' && 'Payment Method'}
                                 </Button> 
                             ))
                         }

@@ -12,7 +12,7 @@ import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 import { AiFillEye, AiFillEyeInvisible } from 'react-icons/ai';
 import { useAuth } from '@/hooks/useAuth';
-import { loginSchema, LoginData } from '@/types/auth';
+import { loginSchema, LoginData } from '@/types/auth.type';
 import { useNavigate } from '@/hooks/useNavigate';
 
 export function LoginForm() {

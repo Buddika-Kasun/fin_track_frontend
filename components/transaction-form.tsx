@@ -1,41 +1,36 @@
-
+"use client"
 import { Button } from "@radix-ui/themes";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import { toast } from "sonner";
 import { useScrollLock } from "@/hooks/useScrollLock";
-
-// --- Validation schema ---
-const insertSchema = z.object({
-  date: z.string().nonempty("Date is required"),
-  time: z.string().nonempty("Time is required"),
-  description: z.string().optional(),
-  paymentMethod: z.string().nonempty("Payment method is required"),
-  category: z.string().nonempty("Category is required"),
-  amount: z.number().min(1, "Amount must be at least 1"),
-});
-
-type InsertData = z.infer<typeof insertSchema>;
-
-// Hardcoded dropdown values (later from DB)
-const categories = ["Salary", "Freelance", "Bonus", "Investments"];
-const paymentMethods = ["Cash", "Card", "Bank Transfer"];
-
-type Transaction = InsertData & {
-  id: string | number;
-};
-
-type InsertFormProps = {
-  type?: "income" | "expense" | null;
-  close: () => void;
-  transaction?: Transaction | null; // 👈 for editing
-};
+import { InsertData, InsertFormProps, insertSchema } from "@/types/transaction.type";
+import { useSettings } from "@/context/settingsContext";
+import { useEffect, useState } from "react";
+import { Setting } from "@/types/settings.type";
+import { useLoading } from "@/context/loadingContext";
+import Loader from "./loader";
+import { useSearchParams } from "next/navigation";
 
 const TransactionForm = ({ type, close, transaction }: InsertFormProps) => {
+
+  const { settings } = useSettings();
+
+  const { isLoading, setIsLoading } = useLoading();
+
+  const searchParams = useSearchParams();
+  const urlDate = searchParams.get("date");
+
+  const [categories, setCategories] = useState<Setting[]>([]);
+  const [paymentMethods, setPaymentMethods] = useState<Setting[]>([]);
+  
+  useEffect(() => {
+    setCategories(settings[type]);
+    setPaymentMethods(settings['payment'])
+  }, [type, settings]);
  
   const {
     register,
@@ -48,14 +43,19 @@ const TransactionForm = ({ type, close, transaction }: InsertFormProps) => {
     defaultValues: transaction
       ? { ...transaction } // 👈 pre-fill when editing
       : {
-          date: new Date().toISOString().slice(0, 10),
-          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          date: urlDate || new Date().toISOString().slice(0, 10),
+          time: new Date().toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+          }),
           description: "",
           paymentMethod: "",
           category: "",
           amount: 0,
         },
   });
+
 
   // Lock scroll when popup is open
   useScrollLock(true);
@@ -65,6 +65,15 @@ const TransactionForm = ({ type, close, transaction }: InsertFormProps) => {
     reset();
   };
 
+  const onChange = (val: string) => {
+    if (["income", "expense", "payment"].includes(val)) {
+      setIsLoading(true);
+      window.location.href = `/settings?open=true&type=${val}`;
+    } else {
+      setValue("category", val, { shouldValidate: true });
+    }
+  };
+
   const onSubmit = (data: InsertData) => {
     toast.success(`${type === "income" ? "Income" : "Expense"} added successfully!`);
     console.log("Form submitted:", { ...data, type });
@@ -72,7 +81,8 @@ const TransactionForm = ({ type, close, transaction }: InsertFormProps) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 overflow-auto">
+      {isLoading && <Loader />}
       <div className="bg-[var(--background)] rounded-lg shadow-xl p-6 w-full max-w-lg relative">
         <button
           onClick={handleClose}
@@ -100,6 +110,30 @@ const TransactionForm = ({ type, close, transaction }: InsertFormProps) => {
             {errors.time && <p className="text-sm text-red-600">{errors.time.message}</p>}
           </div>
 
+          {/* Category */}
+          <div className="space-y-2">
+            <Label className="form-label">Category</Label>
+            <Select
+              defaultValue={transaction?.category}
+              onValueChange={(val) => onChange(val)}
+            >
+              <SelectTrigger className="cursor-pointer">
+                <SelectValue placeholder="Select Category" />
+              </SelectTrigger>
+              <SelectContent className="bg-[var(--background)] py-2">
+                {categories.map((c) => (
+                  <SelectItem key={c._id} value={c._id ?? ''} className="cursor-pointer hover:bg-gray-500">
+                    {c.name}
+                  </SelectItem>
+                ))}
+                <SelectItem value={`${type}`} className="blue-btn">
+                  Add Category
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            {errors.category && <p className="text-sm text-red-600">{errors.category.message}</p>}
+          </div>
+
           {/* Description */}
           <div className="space-y-2">
             <Label htmlFor="description" className="form-label">Description</Label>
@@ -111,41 +145,23 @@ const TransactionForm = ({ type, close, transaction }: InsertFormProps) => {
             <Label className="form-label">Payment Method</Label>
             <Select
               defaultValue={transaction?.paymentMethod}
-              onValueChange={(val) => setValue("paymentMethod", val, { shouldValidate: true })}
+              onValueChange={(val) => onChange(val)}
             >
-              <SelectTrigger>
+              <SelectTrigger className="cursor-pointer">
                 <SelectValue placeholder="Select Payment Method" />
               </SelectTrigger>
               <SelectContent className="bg-[var(--background)] py-2">
                 {paymentMethods.map((m) => (
-                  <SelectItem key={m} value={m}>
-                    {m}
+                  <SelectItem key={m._id} value={m._id ?? ''} className="cursor-pointer hover:bg-gray-500">
+                    {m.name}
                   </SelectItem>
                 ))}
+                <SelectItem value={'payment'} className="blue-btn">
+                  Add Method
+                </SelectItem>
               </SelectContent>
             </Select>
             {errors.paymentMethod && <p className="text-sm text-red-600">{errors.paymentMethod.message}</p>}
-          </div>
-
-          {/* Category */}
-          <div className="space-y-2">
-            <Label className="form-label">Category</Label>
-            <Select
-              defaultValue={transaction?.category}
-              onValueChange={(val) => setValue("category", val, { shouldValidate: true })}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select Category" />
-              </SelectTrigger>
-              <SelectContent className="bg-[var(--background)] py-2">
-                {categories.map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {c}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {errors.category && <p className="text-sm text-red-600">{errors.category.message}</p>}
           </div>
 
           {/* Amount */}
