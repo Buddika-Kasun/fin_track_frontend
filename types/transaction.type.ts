@@ -21,3 +21,27 @@ export type InsertFormProps = {
   close: () => void;
   transaction?: Transaction | null; // 👈 for editing
 };
+
+export interface CreateTransactionDTO {
+  type: "income" | "expense";
+  amount: number;
+  description?: string;
+  date: string;   // YYYY-MM-DD
+  time: string;   // HH:MM
+  category_id: string;
+  paymentMethod_id: string;
+}
+
+export interface UpdateTransactionDTO extends CreateTransactionDTO {
+  _id: string;
+}
+
+export interface TransactionQueryDTO {
+  type?: "income" | "expense";
+  category_id?: string;
+  paymentMethod_id?: string;
+  startDate?: string;
+  endDate?: string;
+  page?: number;
+  limit?: number;
+}

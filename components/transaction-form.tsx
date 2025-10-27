@@ -7,13 +7,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useScrollLock } from "@/hooks/useScrollLock";
-import { InsertData, InsertFormProps, insertSchema } from "@/types/transaction.type";
+import { CreateTransactionDTO, InsertData, InsertFormProps, insertSchema } from "@/types/transaction.type";
 import { useSettings } from "@/context/settingsContext";
 import { useEffect, useState } from "react";
 import { Setting } from "@/types/settings.type";
 import { useLoading } from "@/context/loadingContext";
 import Loader from "./loader";
 import { useSearchParams } from "next/navigation";
+import { createTransaction } from "@/api/transactionsApi";
 
 const TransactionForm = ({ type, close, transaction }: InsertFormProps) => {
 
@@ -45,9 +46,9 @@ const TransactionForm = ({ type, close, transaction }: InsertFormProps) => {
       : {
           date: urlDate || new Date().toISOString().slice(0, 10),
           time: new Date().toLocaleTimeString([], {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false, // or true for AM/PM
           }),
           description: "",
           paymentMethod: "",
@@ -65,19 +66,41 @@ const TransactionForm = ({ type, close, transaction }: InsertFormProps) => {
     reset();
   };
 
-  const onChange = (val: string) => {
+  const onChange = (val: string, input: 'category' | 'paymentMethod') => {
     if (["income", "expense", "payment"].includes(val)) {
       setIsLoading(true);
       window.location.href = `/settings?open=true&type=${val}`;
     } else {
-      setValue("category", val, { shouldValidate: true });
+      setValue(input, val, { shouldValidate: true });
     }
   };
 
-  const onSubmit = (data: InsertData) => {
-    toast.success(`${type === "income" ? "Income" : "Expense"} added successfully!`);
-    console.log("Form submitted:", { ...data, type });
-    handleClose();
+  const onSubmit = async (data: InsertData) => {
+    setIsLoading(true);
+    try {
+      const payload: CreateTransactionDTO = {
+        ...data,
+        type,                   // include transaction type
+        amount: Number(data.amount),
+        //date: data.date,        // already correct
+        //time: data.time,
+        category_id: data.category,
+        paymentMethod_id: data.paymentMethod,
+      };
+
+      await createTransaction(payload);
+
+      toast.success(
+        `${type === "income" ? "Income" : "Expense"} added successfully!`
+      );
+
+      handleClose();
+    } catch (error) {
+      console.error("Submit Error:", error);
+      toast.error("Failed to add transaction!");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -115,7 +138,7 @@ const TransactionForm = ({ type, close, transaction }: InsertFormProps) => {
             <Label className="form-label">Category</Label>
             <Select
               defaultValue={transaction?.category}
-              onValueChange={(val) => onChange(val)}
+              onValueChange={(val) => onChange(val, 'category')}
             >
               <SelectTrigger className="cursor-pointer">
                 <SelectValue placeholder="Select Category" />
@@ -145,7 +168,7 @@ const TransactionForm = ({ type, close, transaction }: InsertFormProps) => {
             <Label className="form-label">Payment Method</Label>
             <Select
               defaultValue={transaction?.paymentMethod}
-              onValueChange={(val) => onChange(val)}
+              onValueChange={(val) => onChange(val, 'paymentMethod')}
             >
               <SelectTrigger className="cursor-pointer">
                 <SelectValue placeholder="Select Payment Method" />
@@ -173,12 +196,20 @@ const TransactionForm = ({ type, close, transaction }: InsertFormProps) => {
             {errors.amount && <p className="text-sm text-red-600">{errors.amount.message}</p>}
           </div>
 
-          <Button
-            type="submit"
-            className={`mb-4 mt-8 w-full rounded-md p-2 ${type === "income" ? "blue-btn" : "red-btn"}`}
-          >
-            {transaction ? "Update" : "Save"} {type}
-          </Button>
+          <div className="flex gap-4">
+            <Button
+              type="submit"
+              className={`mb-4 mt-8 w-full rounded-md p-2 blue-btn flex-2`}
+            >
+              {transaction ? "Update" : "Save"} {type}
+            </Button>
+            <Button
+              type="reset"
+              className={`mb-4 mt-8 w-full rounded-md p-2 red-btn flex-1`}
+            >
+              Clear
+            </Button>
+          </div>
         </form>
       </div>
     </div>
